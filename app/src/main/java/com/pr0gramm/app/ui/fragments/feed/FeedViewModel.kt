@@ -180,9 +180,19 @@ class FeedViewModel(
                         val seen = feed.filter { item -> seenService.isSeen(item.id) }
                             .mapTo(HashSet()) { it.id }
 
-                        // Capture session snapshot: when new feed loads, save current seen state
-                        // This ensures posts seen BEFORE this feed load will be filtered
-                        val sessionStartSeenIds = seen.toSet()
+                        // Pagination publishes a merged feed that still contains every id from
+                        // the previous page. Keep the snapshot from when this feed was opened
+                        // or reloaded, so posts marked seen while browsing stay visible until
+                        // the next reload, feed change, or explicit filter refresh.
+                        val newIds = HashSet<Long>(feed.size)
+                        feed.mapTo(newIds) { it.id }
+                        val previousIds = previousState.feed.mapTo(HashSet()) { it.id }
+                        val appendedPage = previousIds.isNotEmpty() && previousIds.all { it in newIds }
+                        val sessionStartSeenIds = if (appendedPage) {
+                            previousState.sessionStartSeenIds
+                        } else {
+                            seen
+                        }
 
                         previousState.copy(
                             feed = feed,

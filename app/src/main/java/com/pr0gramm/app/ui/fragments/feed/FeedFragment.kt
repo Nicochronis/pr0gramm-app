@@ -46,7 +46,6 @@ import com.pr0gramm.app.services.BookmarkService
 import com.pr0gramm.app.services.FollowService
 import com.pr0gramm.app.services.InMemoryCacheService
 import com.pr0gramm.app.services.RecentSearchesServices
-import com.pr0gramm.app.services.SeenService
 import com.pr0gramm.app.services.ShareService
 import com.pr0gramm.app.services.SingleShotService
 import com.pr0gramm.app.services.ThemeHelper
@@ -162,7 +161,6 @@ class FeedFragment : BaseFragment("FeedFragment", R.layout.fragment_feed), Filte
     private val recentSearchesServices: RecentSearchesServices by instance()
     private val followService: FollowService by instance()
     private val shareService: ShareService by instance()
-    private val seenService: SeenService by instance()
 
     private val views by bindViews(FragmentFeedBinding::bind)
 
@@ -456,9 +454,13 @@ class FeedFragment : BaseFragment("FeedFragment", R.layout.fragment_feed), Filte
                 }
 
             } else if (!userState.userInfoCommentsOpen) {
-                // check if we need to mark posts as 'seen' (respects filter exclusions)
+                // Overlay stays tied to "Bilder als gesehen markieren". Hiding previously
+                // seen posts is a separate toggle and only applies on feeds where it makes sense.
+                val showSeenMarker = feedState.markItemsAsSeen && !run {
+                    userState.ownUsername != null && userState.ownUsername.equalsIgnoreCase(filter.username)
+                }
+                val hidePreviouslySeen = showSeenMarker && shouldApplySeenFilter(filter)
                 val sessionStartSeen = feedState.sessionStartSeenIds
-                val markAsSeen = feedState.markItemsAsSeen && shouldApplySeenFilter(filter)
 
                 // always show at least one ad banner - e.g. during load
                 if (feedState.adsVisible && feedState.feed.isEmpty()) {
@@ -469,12 +471,12 @@ class FeedFragment : BaseFragment("FeedFragment", R.layout.fragment_feed), Filte
 
                 for (item in feedState.feed) {
                     val id = item.id
-                    val seenBeforeSession = markAsSeen && (id in sessionStartSeen)
-                    val seen = markAsSeen && (id in feedState.seen)
+                    val seenBeforeSession = hidePreviouslySeen && (id in sessionStartSeen)
+                    val seen = showSeenMarker && (id in feedState.seen)
                     val repost = inMemoryCacheService.isRepost(id)
                     val preloaded = id in feedState.preloadedItemIds
 
-                    // skip seen items that were seen BEFORE current session (exclusions handled in markAsSeen)
+                    // skip items that were already seen when this feed was opened or reloaded
                     if (seenBeforeSession) {
                         continue
                     }
@@ -532,7 +534,10 @@ class FeedFragment : BaseFragment("FeedFragment", R.layout.fragment_feed), Filte
                 feedAdapter.stateRestorationPolicy = StateRestorationPolicy.ALLOW
 
                 // Proactive load if filtering resulted in very few visible items
-                if (shouldApplySeenFilter(filter) && !feedState.isLoading && !feed.isAtEnd) {
+                val hidePreviouslySeen = feedState.markItemsAsSeen
+                        && shouldApplySeenFilter(filter)
+                        && !(userState.ownUsername != null && userState.ownUsername.equalsIgnoreCase(filter.username))
+                if (hidePreviouslySeen && !feedState.isLoading && !feed.isAtEnd) {
                     val visibleItemCount = entries.count { it is FeedAdapter.Entry.Item }
                     val threshold = 10
 
@@ -562,7 +567,9 @@ class FeedFragment : BaseFragment("FeedFragment", R.layout.fragment_feed), Filte
 
         // Don't filter when accessing a post directly (deep links, notifications, comment links)
         // Check if fragment was created with a specific start item
-        val hasSpecificStartItem = arguments?.getParcelable<CommentRef?>(ARG_FEED_START) != null
+        val hasSpecificStartItem = arguments?.let {
+            BundleCompat.getParcelable(it, ARG_FEED_START, CommentRef::class.java)
+        } != null
         if (hasSpecificStartItem) return false
 
         return true
@@ -923,6 +930,8 @@ class FeedFragment : BaseFragment("FeedFragment", R.layout.fragment_feed), Filte
         }
 
         menu.findItem(R.id.action_hide_seen_posts)?.let { item ->
+            // Only offered while "Bilder als gesehen markieren" is enabled.
+            item.isVisible = Settings.markItemsAsSeen
             item.setTitle(
                 if (Settings.hideSeenPosts)
                     R.string.action_show_seen_posts
