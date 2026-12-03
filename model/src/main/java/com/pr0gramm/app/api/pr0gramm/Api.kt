@@ -221,11 +221,12 @@ interface Api {
             @Query("flags") flags: Int?
     ): UserComments
 
-    @GET("/api/profile/commentlikes")
+    @GET("/api/profile/commentLikes")
     suspend fun userCommentsLike(
             @Query("name") user: String,
             @Query("before") before: Long,
-            @Query("flags") flags: Int?
+            @Query("flags") flags: Int?,
+            @Query("q") query: String? = null,
     ): FavedUserComments
 
     @FormUrlEncoded
@@ -947,7 +948,8 @@ interface Api {
     @JsonClass(generateAdapter = true)
     class FavedUserComments(
             val user: UserComments.UserInfo,
-            val comments: List<FavedUserComment> = listOf()
+            val comments: List<FavedUserComment> = listOf(),
+            val hasOlder: Boolean? = null,
     )
 
     @JsonClass(generateAdapter = true)

@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit
 abstract class InboxFragment(name: String) : BaseFragment(name, R.layout.fragment_inbox) {
     protected val inboxService: InboxService by instance()
 
-    private val views by bindViews(FragmentInboxBinding::bind)
+    protected val views by bindViews(FragmentInboxBinding::bind)
 
     private var loadStartedTimestamp = Instant(0)
 
@@ -76,7 +76,7 @@ abstract class InboxFragment(name: String) : BaseFragment(name, R.layout.fragmen
         }
     }
 
-    private fun reloadInboxContent() {
+    protected fun reloadInboxContent() {
         views.refresh.isRefreshing = false
 
         // re-set state and re-start pagination

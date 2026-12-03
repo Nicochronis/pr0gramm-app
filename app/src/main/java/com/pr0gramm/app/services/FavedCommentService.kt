@@ -29,13 +29,25 @@ class FavedCommentService(private val api: Api, private val db: FavedCommentsQue
         .toStateFlow(AsyncScope, initialValue = setOf())
 
 
-    suspend fun list(contentType: EnumSet<ContentType>, username: String, olderThan: Instant? = null): List<Api.FavedUserComment> {
-        val response = api.userCommentsLike(username,
+    suspend fun list(
+            contentType: EnumSet<ContentType>,
+            username: String,
+            olderThan: Instant? = null,
+            query: String? = null,
+    ): Page {
+        val response = api.userCommentsLike(
+                username,
                 (olderThan ?: Instant.now().plus(1, TimeUnit.DAYS)).epochSeconds,
-                ContentType.combine(contentType))
+                ContentType.combine(contentType),
+                query?.takeIf { it.isNotBlank() },
+        )
 
-        return response.comments
+        // Older responses omit hasOlder. A short page is treated as the end, same as before.
+        val hasOlder = response.hasOlder ?: (response.comments.size > 10)
+        return Page(response.comments, hasOlder)
     }
+
+    data class Page(val comments: List<Api.FavedUserComment>, val hasOlder: Boolean)
 
     suspend fun markAsFaved(commentId: Long) {
         api.commentsFav(null, commentId)
