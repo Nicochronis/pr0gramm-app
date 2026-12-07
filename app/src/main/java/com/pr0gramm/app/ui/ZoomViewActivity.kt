@@ -15,7 +15,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
-import com.pr0gramm.app.BuildConfig
 import com.pr0gramm.app.R
 import com.pr0gramm.app.Settings
 import com.pr0gramm.app.feed.FeedItem
@@ -56,7 +55,6 @@ class ZoomViewActivity : BaseAppCompatActivity("ZoomViewActivity") {
         setContentView(R.layout.activity_zoom_view)
 
         imageView.setMaxTileSize(2048)
-        imageView.setDebug(BuildConfig.DEBUG)
         imageView.setBitmapDecoderFactory(PicassoDecoder.factory(tag, picasso))
         imageView.setRegionDecoderFactory(Decoders.regionDecoderFactory(cache))
 

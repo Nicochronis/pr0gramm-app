@@ -76,6 +76,19 @@ android {
 
             signingConfig = signingConfigs.getByName("release")
         }
+
+        // Same application id as debug (com.pr0gramm.app.dev) so it can replace that
+        // install, but release optimizations and BuildConfig.DEBUG = false so
+        // debug-only overlays stay off. Signed with the local debug key because
+        // the upstream release keystore is not available here.
+        create("devrelease") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = ".dev"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     packaging {
