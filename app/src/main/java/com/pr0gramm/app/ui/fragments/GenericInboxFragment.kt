@@ -74,12 +74,20 @@ class GenericInboxFragment() : InboxFragment("GenericInboxFragment") {
 }
 
 fun apiMessageLoader(ctx: Context, syncOnLoad: Boolean = false, loader: suspend (Instant?) -> List<Message>): Pagination.Loader<Message> {
+    return apiMessagePageLoader(ctx, syncOnLoad) { olderThan ->
+        val messages = loader(olderThan)
+        Pagination.Page(messages, messages.lastOrNull()?.takeIf { messages.size > 10 })
+    }
+}
+
+fun apiMessagePageLoader(ctx: Context, syncOnLoad: Boolean = false, loader: suspend (Instant?) -> Pagination.Page<Message>): Pagination.Loader<Message> {
     class MessagePaginationLoader : Pagination.Loader<Message>() {
         private val itemQueries = ctx.injector.instance<FeedItemInfoQueries>()
         private val logger = Logger("MessagePaginationLoader")
 
         override suspend fun loadAfter(currentValue: Message?): Pagination.Page<Message> {
-            var messages = loader(currentValue?.creationTime)
+            val page = loader(currentValue?.creationTime)
+            var messages = page.values
 
             val messagesWithUnknownFlags = messages.filter { m -> m.itemId > 0L && m.flags == 0 }
             if (messagesWithUnknownFlags.isNotEmpty()) {
@@ -108,7 +116,7 @@ fun apiMessageLoader(ctx: Context, syncOnLoad: Boolean = false, loader: suspend 
                 SyncWorker.scheduleNextSyncIn(ctx, delay = 3, unit = TimeUnit.SECONDS, sourceTag = "inbox")
             }
 
-            return Pagination.Page(messages, messages.lastOrNull()?.takeIf { messages.size > 10 })
+            return page.copy(values = messages)
         }
     }
 

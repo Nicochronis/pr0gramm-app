@@ -114,6 +114,7 @@ class FeedViewModel(
             feedState.update { previousState ->
                 val seen = previousState.feed.map { it.id }
                     .filterTo(HashSet()) { id -> seenService.isSeen(id) }
+
                 previousState.copy(seen = seen)
             }
         }
@@ -176,10 +177,27 @@ class FeedViewModel(
                             else -> update.feed
                         }
 
+                        val seen = feed.filter { item -> seenService.isSeen(item.id) }
+                            .mapTo(HashSet()) { it.id }
+
+                        // Pagination publishes a merged feed that still contains every id from
+                        // the previous page. Keep the snapshot from when this feed was opened
+                        // or reloaded, so posts marked seen while browsing stay visible until
+                        // the next reload, feed change, or explicit filter refresh.
+                        val newIds = HashSet<Long>(feed.size)
+                        feed.mapTo(newIds) { it.id }
+                        val previousIds = previousState.feed.mapTo(HashSet()) { it.id }
+                        val appendedPage = previousIds.isNotEmpty() && previousIds.all { it in newIds }
+                        val sessionStartSeenIds = if (appendedPage) {
+                            previousState.sessionStartSeenIds
+                        } else {
+                            seen
+                        }
+
                         previousState.copy(
                             feed = feed,
-                            seen = feed.filter { item -> seenService.isSeen(item.id) }
-                                .mapTo(HashSet()) { it.id },
+                            seen = seen,
+                            sessionStartSeenIds = sessionStartSeenIds,
                             empty = update.remote && feed.isEmpty(),
                             highlightedItemIds = highlightedItemIds,
                             autoScrollRef = autoScrollRef,
@@ -494,6 +512,7 @@ class FeedViewModel(
         val ready: Boolean,
         val feed: Feed,
         val seen: Set<Long> = setOf(),
+        val sessionStartSeenIds: Set<Long> = setOf(),
         val errorStr: String? = null,
         val error: Throwable? = null,
         val errorConsumable: ConsumableValue<Throwable>? = null,
@@ -511,6 +530,14 @@ class FeedViewModel(
         val empty: Boolean = false
     ) {
         val isLoading = loading != null
+    }
+
+    fun applyAccumulatedSeenFilter() {
+        feedState.update { previousState ->
+            previousState.copy(
+                sessionStartSeenIds = previousState.seen.toSet()
+            )
+        }
     }
 }
 

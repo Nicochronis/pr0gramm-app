@@ -8,6 +8,9 @@
     <string name="action_search_simple">Search</string>
     <string name="action_upload">Upload</string>
     <string name="action_kfav">COMMENTS</string>
+    <string name="hint_search_faved_comments">Search comments …</string>
+    <string name="hint_search_faved_comments_min_length">At least 3 characters</string>
+    <string name="action_clear_search">Clear search</string>
     <string name="app_name">pr0gramm</string>
     <string name="banned">Your account is banned until %1$s from now. Reason: %2$s</string>
     <string name="banned_forever">Your account is banned forever. Reason: %s</string>
@@ -635,6 +638,8 @@
     <string name="action_shrink">Shrink</string>
     <string name="action_scroll_unseen">Scroll next unseen</string>
     <string name="action_scroll_seen">Scroll next seen</string>
+    <string name="action_hide_seen_posts">Hide seen posts</string>
+    <string name="action_show_seen_posts">Show seen posts</string>
     <string name="error_max_scroll_reached">Max scroll distance reached. Please try again.</string>
     <string name="changelog">Changelog</string>
     <string name="user_is_not_verified">Your age was not verified. To be able to access adult content, you need to verify your age.</string>

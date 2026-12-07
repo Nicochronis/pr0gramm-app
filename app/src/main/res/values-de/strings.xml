@@ -215,6 +215,9 @@
     <string name="notification_update_available_text">Ein neues Update für die pr0gramm App auf Version %s ist verfügbar.</string>
     <string name="update">Update</string>
     <string name="action_kfav">KOMMENTARE</string>
+    <string name="hint_search_faved_comments">Kommentare durchsuchen …</string>
+    <string name="hint_search_faved_comments_min_length">Mindestens 3 Zeichen</string>
+    <string name="action_clear_search">Suche löschen</string>
     <string name="hint_user_search_dialog">Gib den Namen des Benutzers ein, den du suchst. Wenn es sich um einen aktiven Benutzer handelt, hilft dir eventuell die Autovervollständigung.</string>
     <string name="could_not_load_feed_json">Feed konnte nicht geladen werden. Es sieht so aus, als wärst du in einem WLAN ohne Internetzugang.</string>
     <string name="error_json">Die Antwort des pr0gramms konnte nicht verarbeitet werden.</string>
@@ -610,6 +613,8 @@
     <string name="action_shrink">Verkleinern</string>
     <string name="action_scroll_unseen">Nächster ungesehener Hochlad</string>
     <string name="action_scroll_seen">Nächster gesehener Hochlad</string>
+    <string name="action_hide_seen_posts">Gesehener Hochlad ausblenden</string>
+    <string name="action_show_seen_posts">Gesehener Hochlad einblenden</string>
     <string name="error_max_scroll_reached">Maximale Scrollweite erreicht. Probiere es einfach nochmal.</string>
     <string name="changelog">Changelog</string>
     <string name="user_is_not_verified">Dein Altersnachweis ist noch nicht abgeschlossen. Um nicht jugendfreie Inhalte anzusehen, musst du dein Alter bestätigen.</string>

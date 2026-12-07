@@ -8,7 +8,6 @@ import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.pr0gramm.app.R
 import com.pr0gramm.app.databinding.PlayerKindImageBinding
 import com.pr0gramm.app.util.ErrorFormatting
-import com.pr0gramm.app.util.debugOnly
 import com.pr0gramm.app.util.decoders.Decoders
 import com.pr0gramm.app.util.decoders.PicassoDecoder
 import com.pr0gramm.app.util.di.injector
@@ -28,10 +27,6 @@ class ImageMediaView(config: MediaView.Config) : MediaView(config, R.layout.play
         views.image.isZoomEnabled = false
         views.image.isQuickScaleEnabled = false
         views.image.isPanEnabled = false
-
-        debugOnly {
-            views.image.setDebug(true)
-        }
 
         // try not to use too much memory, even on big devices
         views.image.setMaxTileSize(2048)
